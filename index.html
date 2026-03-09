@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>德文單字與文法大冒險</title>
+<style>
+  :root {
+    --bg-color: #f8f9fa; --btn-purple: #5c58d6; --btn-orange: #f37d13;
+    --btn-red: #e33e41; --btn-teal: #1db992; --btn-blue: #007bff; --btn-green: #28a745;
+    --text-main: #333; --box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; color: var(--text-main); padding: 20px 0; }
+  .app-container { background-color: white; padding: 40px 30px; border-radius: 16px; box-shadow: var(--box-shadow); text-align: center; max-width: 500px; width: 90%; box-sizing: border-box; position: relative; }
+  .icon-header { background-color: #eef2ff; color: var(--btn-purple); width: 70px; height: 70px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; margin: 0 auto 15px; }
+  h1 { margin: 0 0 5px; font-size: 26px; }
+  .subtitle { color: #888; font-size: 14px; margin-bottom: 25px; }
+  .menu-container { display: flex; flex-direction: column; gap: 15px; }
+  .menu-btn { border: none; padding: 16px; font-size: 18px; font-weight: bold; color: white; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 0px rgba(0,0,0,0.15); transition: transform 0.1s, box-shadow 0.1s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .menu-btn:active { transform: translateY(4px); box-shadow: 0 0px 0px rgba(0,0,0,0.15); }
+  .bg-purple { background-color: var(--btn-purple); } .bg-orange { background-color: var(--btn-orange); } .bg-red { background-color: var(--btn-red); } .bg-teal { background-color: var(--btn-teal); } .bg-blue { background-color: var(--btn-blue); } .bg-green { background-color: var(--btn-green); }
+  .hidden { display: none !important; }
+  .game-header { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #666; margin-bottom: 20px; font-weight: bold; }
+  .abort-btn { background: #fee2e2; color: #dc3545; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  .question-box { background-color: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 2px solid #e9ecef; }
+  .main-word { font-size: 28px; font-weight: bold; color: var(--btn-purple); margin-bottom: 10px; cursor: pointer; }
+  .main-word.no-pointer { cursor: default; }
+  .example-sentence { font-size: 18px; color: #333; font-weight: bold; margin-top: 10px; }
+  .translation-text { font-size: 14px; color: #777; margin-top: 8px; font-style: italic; }
+  .options-grid { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { padding: 14px; font-size: 16px; border: 2px solid #ddd; background-color: white; border-radius: 8px; cursor: pointer; font-weight: bold; }
+  .option-btn:hover:not(:disabled) { border-color: var(--btn-purple); color: var(--btn-purple); }
+  .option-btn.correct { background-color: var(--btn-green); border-color: var(--btn-green); color: white; }
+  .option-btn.wrong { background-color: #dc3545; border-color: #dc3545; color: white; }
+  .type-input { width: 100%; padding: 15px; font-size: 18px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; margin-bottom: 10px; text-align: center; }
+  .type-submit { width: 100%; padding: 15px; background-color: var(--btn-purple); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .table-wrapper { max-height: 250px; overflow-y: auto; margin-top: 20px; border: 1px solid #ddd; border-radius: 8px; }
+  .vocab-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+  .vocab-table th, .vocab-table td { border-bottom: 1px solid #ddd; padding: 10px; }
+  .vocab-table th { background-color: #eef2ff; color: var(--btn-purple); position: sticky; top: 0; }
+  .vocab-table tr:hover { background-color: #f8f9fa; }
+  .mistakes-list { text-align: left; background: #fff3f3; padding: 15px; border-radius: 8px; margin: 20px 0; font-size: 14px; }
+  .mistakes-list p { margin: 5px 0; border-bottom: 1px dashed #f5c2c7; padding-bottom: 5px; }
+  .back-btn { margin-top: 15px; background: none; border: none; color: #666; text-decoration: underline; cursor: pointer; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="app-container" id="level-screen">
+  <div class="icon-header">🎓</div>
+  <h1>選擇你的德文等級</h1>
+  <p class="subtitle">請選擇你想要挑戰的難度</p>
+  <div class="menu-container">
+    <button class="menu-btn bg-teal" onclick="selectLevel('A1')">🟢 A1 入門級</button>
+    <button class="menu-btn bg-blue" onclick="selectLevel('A2')">🔵 A2 基礎級</button>
+    <button class="menu-btn bg-purple" onclick="selectLevel('B1')">🟣 B1 進階級</button>
+  </div>
+</div>
+
+<div class="app-container hidden" id="main-menu">
+  <div class="icon-header">🚀</div>
+  <h1 id="menu-title">德文大冒險</h1>
+  <p class="subtitle" id="vocab-count">題庫載入中...</p>
+  <div class="menu-container">
+    <button class="menu-btn bg-purple" onclick="startGame('battle')">⚔️ 單字對決 (Battle)</button>
+    <button class="menu-btn bg-orange" onclick="startGame('select')">🧩 例句填空 (Select)</button>
+    <button class="menu-btn bg-red" onclick="startGame('typing')">⌨️ 極限拼字 (Typing)</button>
+    <button class="menu-btn bg-green" onclick="startGame('grammar')">✍️ 文法特訓 (TELC B1)</button>
+  </div>
+  <button class="back-btn" onclick="showLevelScreen()">🔙 重新選擇等級</button>
+</div>
+
+<div class="app-container hidden" id="game-screen">
+  <div class="game-header">
+    <span id="progress">1 / 10</span>
+    <span id="score-display">分數: 0</span>
+    <button class="abort-btn" onclick="abortGame()">🚪 中斷遊戲</button>
+  </div>
+  <div class="question-box">
+    <div class="main-word" id="display-word" title="點擊發音">Word</div>
+    <div class="example-sentence hidden" id="display-example"></div>
+    <div class="translation-text hidden" id="display-translation"></div>
+  </div>
+  <div class="options-grid hidden" id="options-container"></div>
+  <div class="typing-container hidden" id="typing-container">
+    <input type="text" id="type-input" class="type-input" placeholder="德文 (可輸入 ae/ue/oe/ss)" autocomplete="off">
+    <button class="type-submit" onclick="checkTypingAnswer()">送出答案</button>
+  </div>
+</div>
+
+<div class="app-container hidden" id="end-screen">
+  <div class="icon-header">🏆</div>
+  <h1>測驗結束！</h1>
+  <h2 id="final-score" style="color: var(--btn-purple); font-size: 32px; margin: 10px 0;">0 / 10</h2>
+  <div id="mistakes-container" class="hidden">
+    <h3 style="color: var(--btn-red);">❌ 錯題複習：</h3>
+    <div class="mistakes-list" id="mistakes-list"></div>
+  </div>
+  <h3 style="margin-top: 20px; text-align: left;">📚 本局總表：</h3>
+  <div class="table-wrapper">
+    <table class="vocab-table">
+      <thead id="table-head"></thead>
+      <tbody id="vocab-table-body"></tbody>
+    </table>
+  </div>
+  <div style="display: flex; gap: 10px; margin-top: 20px;">
+    <button class="menu-btn bg-purple" style="flex: 1; font-size: 14px;" onclick="startGame(currentMode)">🔄 再玩一次</button>
+    <button class="menu-btn bg-teal" style="flex: 1; font-size: 14px;" onclick="showMainMenu()">🏠 回主畫面</button>
+  </div>
+</div>
+
+<script src="database.js"></script>
+
+<script>
+  let currentLevel = '';
+  let currentMode = '';
+  let currentRoundData = []; 
+  let currentQuestionIndex = 0;
+  let score = 0;
+  let mistakes = [];
+
+  function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+  function speakText(text) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'de-DE';
+      window.speechSynthesis.speak(utterance);
+    }
+  }
+
+  function speakCurrentWord() {
+    if (currentMode === 'grammar') return;
+    const data = currentRoundData[currentQuestionIndex];
+    if (currentMode === 'select' || currentMode === 'typing') speakText(data.word);
+    else speakText(data.word); 
+  }
+
+  function standardizeGerman(str) {
+    return str.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+  }
+
+  function hideAllScreens() { ['level-screen', 'main-menu', 'game-screen', 'end-screen'].forEach(id => document.getElementById(id).classList.add('hidden')); }
+  function showLevelScreen() { hideAllScreens(); document.getElementById('level-screen').classList.remove('hidden'); }
+  function showMainMenu() { 
+    hideAllScreens(); 
+    document.getElementById('main-menu').classList.remove('hidden'); 
+    document.getElementById('vocab-count').innerText = `單字庫：${vocabDatabase[currentLevel].length} 字 | 文法庫：${grammarDatabase[currentLevel].length} 題`;
+  }
+  
+  function abortGame() { if(confirm("確定要中斷目前的遊戲嗎？進度將不會儲存。")) showMainMenu(); }
+  function selectLevel(level) { currentLevel = level; document.getElementById('menu-title').innerText = `德文大冒險 (${level})`; showMainMenu(); }
+
+  function startGame(mode) {
+    currentMode = mode;
+    let sourceDB = (mode === 'grammar') ? grammarDatabase[currentLevel] : vocabDatabase[currentLevel];
+    let amount = Math.min(10, sourceDB.length);
+    currentRoundData = shuffle([...sourceDB]).slice(0, amount); 
+    currentQuestionIndex = 0; score = 0; mistakes = [];
+    hideAllScreens(); document.getElementById('game-screen').classList.remove('hidden'); loadQuestion();
+  }
+
+  function loadQuestion() {
+    const data = currentRoundData[currentQuestionIndex];
+    document.getElementById('progress').innerText = `題目 ${currentQuestionIndex + 1} / ${currentRoundData.length}`;
+    document.getElementById('score-display').innerText = `分數: ${score}`;
+    
+    const displayWord = document.getElementById('display-word');
+    const displayExample = document.getElementById('display-example');
+    const displayTranslation = document.getElementById('display-translation');
+    const optionsContainer = document.getElementById('options-container');
+    const typingContainer = document.getElementById('typing-container');
+
+    displayExample.classList.add('hidden'); displayTranslation.classList.add('hidden');
+    optionsContainer.classList.add('hidden'); typingContainer.classList.add('hidden');
+    displayWord.classList.remove('no-pointer'); document.getElementById('type-input').value = '';
+
+    if (currentMode === 'grammar') {
+      displayWord.innerText = "✍️ 文法選擇"; displayWord.classList.add('no-pointer'); displayWord.onclick = null;
+      displayExample.innerText = data.question; displayTranslation.innerText = data.translation;
+      displayExample.classList.remove('hidden'); displayTranslation.classList.remove('hidden');
+      setupGrammarOptions(data);
+    } else if (currentMode === 'battle') {
+      displayWord.innerText = data.word + " 🔊"; displayWord.onclick = speakCurrentWord;
+      speakText(data.word); setupMultipleChoice(data.translation, 'zh');
+    } else if (currentMode === 'select') {
+      displayWord.innerText = data.example_zh + " 🔊"; displayWord.onclick = speakCurrentWord;
+      displayExample.innerText = data.example; displayExample.classList.remove('hidden');
+      speakText(data.word); setupMultipleChoice(data.word, 'de');
+    } else if (currentMode === 'typing') {
+      displayWord.innerText = data.translation + " 🔊"; displayWord.onclick = speakCurrentWord;
+      displayExample.innerText = data.example_zh; displayExample.classList.remove('hidden');
+      typingContainer.classList.remove('hidden'); speakText(data.word); document.getElementById('type-input').focus();
+    }
+  }
+
+  function setupGrammarOptions(data) {
+    const optionsContainer = document.getElementById('options-container');
+    optionsContainer.classList.remove('hidden'); optionsContainer.innerHTML = '';
+    shuffle([...data.options]).forEach(opt => {
+      const btn = document.createElement('button'); btn.className = 'option-btn'; btn.innerText = opt;
+      btn.onclick = () => handleAnswer(btn, opt === data.answer, data.answer); optionsContainer.appendChild(btn);
+    });
+  }
+
+  function setupMultipleChoice(correctAnswer, lang) {
+    const optionsContainer = document.getElementById('options-container');
+    optionsContainer.classList.remove('hidden'); optionsContainer.innerHTML = '';
+    const data = currentRoundData[currentQuestionIndex];
+    let options = [correctAnswer];
+    let sourceDB = vocabDatabase[currentLevel];
+    let otherVocabs = shuffle([...sourceDB].filter(v => v.word !== data.word));
+    for(let i = 0; i < 3 && i < otherVocabs.length; i++) options.push(lang === 'zh' ? otherVocabs[i].translation : otherVocabs[i].word);
+    shuffle(options).forEach(opt => {
+      const btn = document.createElement('button'); btn.className = 'option-btn'; btn.innerText = opt;
+      btn.onclick = () => handleAnswer(btn, opt === correctAnswer, correctAnswer); optionsContainer.appendChild(btn);
+    });
+  }
+
+  function checkTypingAnswer() {
+    const inputVal = document.getElementById('type-input').value.trim();
+    const correctWord = currentRoundData[currentQuestionIndex].word;
+    const isCorrect = standardizeGerman(inputVal) === standardizeGerman(correctWord);
+    const inputField = document.getElementById('type-input');
+    if (isCorrect) { inputField.style.backgroundColor = '#d4edda'; inputField.style.borderColor = '#28a745'; } 
+    else { inputField.style.backgroundColor = '#f8d7da'; inputField.style.borderColor = '#dc3545'; inputField.value = `正確: ${correctWord}`; }
+    handleAnswer(null, isCorrect, correctWord);
+  }
+
+  document.getElementById('type-input').addEventListener('keypress', e => { if (e.key === 'Enter') checkTypingAnswer(); });
+
+  function handleAnswer(btn, isCorrect, correctText) {
+    const data = currentRoundData[currentQuestionIndex];
+    if (isCorrect) { if(btn) btn.classList.add('correct'); score++; } 
+    else {
+      if(btn) btn.classList.add('wrong');
+      if (currentMode === 'grammar') mistakes.push(`<b>${data.answer}</b> (題：${data.question.replace('_____', ' ___ ')})<br><small>${data.translation}</small>`);
+      else mistakes.push(`<b>${data.word}</b> - ${data.translation}<br><small>${data.example}</small>`);
+      if (btn) document.querySelectorAll('.option-btn').forEach(b => { if (b.innerText === correctText) b.classList.add('correct'); });
+    }
+    document.getElementById('score-display').innerText = `分數: ${score}`;
+    if(btn) document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+    document.getElementById('type-input').disabled = true;
+    setTimeout(() => {
+      document.getElementById('type-input').disabled = false;
+      document.getElementById('type-input').style.backgroundColor = ''; document.getElementById('type-input').style.borderColor = '';
+      currentQuestionIndex++;
+      if (currentQuestionIndex < currentRoundData.length) loadQuestion(); else endGame();
+    }, 1500);
+  }
+
+  function endGame() {
+    hideAllScreens(); document.getElementById('end-screen').classList.remove('hidden');
+    document.getElementById('final-score').innerText = `${score} / ${currentRoundData.length}`;
+    const mistakesContainer = document.getElementById('mistakes-container');
+    const mistakesList = document.getElementById('mistakes-list');
+    if (mistakes.length > 0) { mistakesContainer.classList.remove('hidden'); mistakesList.innerHTML = mistakes.map(m => `<p>${m}</p>`).join(''); } 
+    else mistakesContainer.classList.add('hidden');
+    
+    const tableHead = document.getElementById('table-head');
+    const tableBody = document.getElementById('vocab-table-body');
+    tableBody.innerHTML = ''; 
+    if (currentMode === 'grammar') {
+      tableHead.innerHTML = `<tr><th>題目</th><th>正確答案</th><th>中文翻譯</th></tr>`;
+      currentRoundData.forEach(data => {
+        tableBody.innerHTML += `<tr><td>${data.question}</td><td style="font-weight: bold; color: var(--btn-green);">${data.answer}</td><td><small>${data.translation}</small></td></tr>`;
+      });
+    } else {
+      tableHead.innerHTML = `<tr><th>德文</th><th>中文</th><th>例句</th></tr>`;
+      currentRoundData.forEach(data => {
+        tableBody.innerHTML += `<tr><td style="font-weight: bold; color: var(--btn-purple);">${data.word}</td><td>${data.translation}</td><td><small>${data.example}</small></td></tr>`;
+      });
+    }
+  }
+</script>
+</body>
+</html>
